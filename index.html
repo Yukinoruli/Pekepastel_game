@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SECRET ROOM | ×ぱすてる</title>
+
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+
+  <style>
+    * {
+      font-family: 'Stick', sans-serif !important;
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e8e8ff;
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* スタンプがポヨンと貼り付く動き */
+    @keyframes stampPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.6) rotate(var(--rot));
+      }
+      60% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.9) rotate(var(--rot));
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1) rotate(var(--rot));
+      }
+    }
+
+    .placed-stamp {
+      position: fixed;
+      width: 110px;
+      height: 110px;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 10;
+      animation: stampPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 右上の丸い「×」リセットボタン */
+    .reset-cross-btn {
+      position: fixed;
+      top: 22px;
+      right: 22px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.9);
+      border: 2px solid #fcaec6;
+      color: #fcaec6;
+      font-size: 22px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(161, 161, 200, 0.25);
+      transition: transform 0.25s ease;
+    }
+    .reset-cross-btn:active {
+      transform: scale(0.88) rotate(90deg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 左上の「× × ×」ロゴ（HOMEへ戻る） -->
+  <a href="https://yukinoruli.github.io/Pekepastel_home/" class="ui-guard" style="position: fixed; top: 20px; left: 25px; font-size: 50px; font-weight: bold; color: #D0BCFF; line-height: 1.2; text-decoration: none; z-index: 100;">
+    ×<br>×<br>×
+  </a>
+
+  <!-- 右上の「×」リセットボタン -->
+  <div id="clear-stamps-btn" class="reset-cross-btn ui-guard" title="リセット">
+    ×
+  </div>
+
+  <!-- スタンプが溜まる場所 -->
+  <div id="stamp-layer"></div>
+
+  <script>
+    /* ★スタンプにしたいイラストのURLを並べます！ */
+    const STAMP_IMAGES = [
+      "https://i.postimg.cc/nzs7hWDk/irasuto-20261206.png",
+      "https://i.postimg.cc/50FYVFhL/irasuto-20261206-1.png",
+      "https://i.postimg.cc/XqbJ61KT/irasuto-20261206-2.png",
+      "https://i.postimg.cc/G203vgf4/irasuto-20261206-3.png",
+      "https://i.postimg.cc/GhMcXmfV/irasuto-20261206-4.png",
+      "https://i.postimg.cc/DymVydjn/irasuto-20261206-5.png",
+      "https://i.postimg.cc/wMLw7Mmc/wu-ti-2026nian12yue20ri-23-48-26.png",
+      "https://i.postimg.cc/fbPCCm7X/wu-ti-2026nian12yue20ri-23-48-26.png"
+    ];
+
+    const stampLayer = document.getElementById("stamp-layer");
+    const clearBtn = document.getElementById("clear-stamps-btn");
+
+    document.addEventListener("pointerdown", function(e) {
+      /* 左上と右上のボタンの上をタップしたときはスタンプを貼らない */
+      if (e.target.closest(".ui-guard")) return;
+      if (STAMP_IMAGES.length === 0) return;
+
+      const randomUrl = STAMP_IMAGES[Math.floor(Math.random() * STAMP_IMAGES.length)];
+      const randomDeg = Math.floor(Math.random() * 51) - 25;
+
+      const img = document.createElement("img");
+      img.src = randomUrl;
+      img.className = "placed-stamp";
+      img.style.left = e.clientX + "px";
+      img.style.top = e.clientY + "px";
+      img.style.setProperty("--rot", randomDeg + "deg");
+
+      stampLayer.appendChild(img);
+    });
+
+    /* 右上の「×」をタップしたらスタンプを全部リセット！ */
+    clearBtn.addEventListener("click", function() {
+      stampLayer.innerHTML = "";
+    });
+  </script>
+
+</body>
+</html>
